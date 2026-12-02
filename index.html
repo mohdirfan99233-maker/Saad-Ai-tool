@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="SAAD AI TOOLS - Classes 6 to 10 learning assistant">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>SAAD AI TOOLS</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f7fb}
+    *{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:18px}
+    header{background:#172554;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+    h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#dbeafe}
+    .panel{background:white;border:1px solid #e2e8f0;border-radius:18px;padding:16px;margin-top:16px;box-shadow:0 4px 18px #0f172a0a}
+    label{display:block;font-weight:650;margin:10px 0 6px}
+    select,textarea,button{font:inherit;width:100%;border-radius:12px;padding:12px;border:1px solid #cbd5e1;background:white}
+    textarea{min-height:110px;resize:vertical}
+    button{border:0;background:#1d4ed8;color:white;font-weight:700;margin-top:12px}
+    button:disabled{opacity:.6}.answer{white-space:pre-wrap;line-height:1.6}
+    .muted{color:#64748b;font-size:14px}.status{font-size:13px;color:#475569;margin-top:8px}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><h1>📘 SAAD AI TOOLS</h1><p>आपका Learning Assistant • Classes 6th–10th</p></div></header>
+<main class="wrap">
+  <section class="panel">
+    <label for="classLevel">अपनी कक्षा चुनें</label>
+    <select id="classLevel"><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option></select>
+    <label for="language">भाषा / Language</label>
+    <select id="language"><option>Hindi</option><option>English</option></select>
+    <label for="question">अपना सवाल लिखें</label>
+    <textarea id="question" maxlength="4000" placeholder="जैसे: प्रकाश संश्लेषण क्या है?"></textarea>
+    <button id="ask">AI Teacher से पूछें</button>
+    <div id="status" class="status">Live AI के लिए server पर सुरक्षित API configuration जरूरी है।</div>
+  </section>
+  <section class="panel"><h2>उत्तर</h2><div id="answer" class="answer">आपका जवाब यहाँ दिखाई देगा।</div></section>
+  <p class="muted">यह शैक्षणिक सहायता के लिए starter app है। अपना नाम, फोन नंबर, स्कूल ID या अन्य निजी जानकारी सवाल में न लिखें।</p>
+</main>
+<script>
+const ask = document.getElementById("ask");
+ask.addEventListener("click", async () => {
+  const message = document.getElementById("question").value.trim();
+  const status = document.getElementById("status");
+  const answer = document.getElementById("answer");
+  if (!message) { status.textContent = "पहले अपना सवाल लिखें।"; return; }
+  ask.disabled = true; status.textContent = "जवाब तैयार हो रहा है…"; answer.textContent = "";
+  try {
+    const r = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      message, classLevel:document.getElementById("classLevel").value, language:document.getElementById("language").value
+    })});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Request failed");
+    answer.textContent = data.answer;
+    status.textContent = "जवाब मिल गया।";
+  } catch(e) {
+    status.textContent = e.message + " अगर यह hosted app है, तो server settings जाँचें।";
+  } finally { ask.disabled = false; }
+});
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
